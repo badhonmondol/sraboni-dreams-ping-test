@@ -27,4 +27,4 @@ on:
 
 ## Manual Trigger
 
-GitHub → Actions → "Ping Sraboni Dream" → "Run workflow" বাটনে click করলে যেকোনো সময় manually run করা যাবে।
+GitHub → Actions → "Ping Sraboni Dream" → "Run workflow" বাটনে click করলে যেকোনো সময় manually run করা যাবে। 
