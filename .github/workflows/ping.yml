@@ -12,11 +12,19 @@ jobs:
     steps:
       - name: Ping Server
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+          CURL_EXIT=0
+          STATUS=$(curl -sS --retry 5 --retry-all-errors --retry-delay 10 \
             -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" \
-            --max-time 30 \
-            https://badhonielts.onrender.com/health)
+            --connect-timeout 10 --max-time 60 \
+            -o /dev/null -w "%{http_code}" \
+            https://badhonielts.onrender.com/health) || CURL_EXIT=$?
           echo "Server status: $STATUS"
+          if [ "$CURL_EXIT" -ne 0 ]; then
+            exit "$CURL_EXIT"
+          fi
+          if [ "$STATUS" -ge 400 ]; then
+            exit 1
+          fi
 
   ping-db:
     name: Ping DB (hourly)
@@ -35,8 +43,16 @@ jobs:
       - name: Ping DB
         if: steps.check.outputs.run == 'true' || github.event_name == 'workflow_dispatch'
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+          CURL_EXIT=0
+          STATUS=$(curl -sS --retry 5 --retry-all-errors --retry-delay 10 \
             -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" \
-            --max-time 30 \
-            https://badhonielts.onrender.com/api/ping-db)
+            --connect-timeout 10 --max-time 60 \
+            -o /dev/null -w "%{http_code}" \
+            https://badhonielts.onrender.com/api/ping-db) || CURL_EXIT=$?
           echo "DB status: $STATUS"
+          if [ "$CURL_EXIT" -ne 0 ]; then
+            exit "$CURL_EXIT"
+          fi
+          if [ "$STATUS" -ge 400 ]; then
+            exit 1
+          fi
