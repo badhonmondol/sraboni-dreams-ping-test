@@ -1,30 +1,37 @@
-# Sraboni Dreams Ping Service
+# Ping Badhon IELTS
 
-GitHub Actions দিয়ে Render-এর free tier সার্ভারকে sleep থেকে জাগিয়ে রাখার জন্য এই repo।
+GitHub Actions ব্যবহার করে Render-এর free tier server কে active রাখতে এই repository টি প্রতি ঘন্টায় এবং প্রয়োজন অনুযায়ী endpoint ping করে।
 
-## কী করে
+## Endpoint
 
-প্রতি **৫ মিনিটে** দুটো endpoint এ ping করে:
-
-| Endpoint | কাজ |
-|----------|-----|
-| `/health` | Server alive রাখে |
-| `/api/ping-db` | Database connection alive রাখে |
+| Endpoint | Schedule | কাজ |
+|----------|----------|-----|
+| `/health` | প্রতি ৫ মিনিটে | Server alive রাখে |
+| `/api/ping-db` | প্রতি ৫ মিনিটে job check করা হলেও ঘন্টায় একবার ping হয় | Database connection alive রাখে |
 
 ## কীভাবে কাজ করে
 
-`.github/workflows/ping.yml` ফাইলে একটা scheduled GitHub Action আছে যেটা `curl` দিয়ে server এ request পাঠায়।
+`.github/workflows/ping.yml` ফাইলে scheduled GitHub Actions workflow আছে। `/health` endpoint প্রতি ৫ মিনিটে request পায়। `/api/ping-db` endpoint তখনই ping হয় যখন UTC মিনিট `00` হয় অথবা workflow manually run করা হয়।
+
+প্রতিটি request-এ এই protection আছে:
+
+- `curl` সর্বোচ্চ ৫টি retry চেষ্টা করে
+- Retry delay: ১০ সেকেন্ড
+- Connection timeout: ১০ সেকেন্ড
+- Maximum request timeout: ৬০ সেকেন্ড
+- HTTP 4xx/5xx response হলে job fail করে
 
 ```yaml
 on:
   schedule:
     - cron: '*/5 * * * *'
+  workflow_dispatch:
 ```
 
 ## Target Server
 
-**https://sraboni-dream.onrender.com**
+**https://badhonielts.onrender.com**
 
 ## Manual Trigger
 
-GitHub → Actions → "Ping Sraboni Dream" → "Run workflow" বাটনে click করলে যেকোনো সময় manually run করা যাবে। 
+GitHub repository-তে **Actions → Ping Badhon IELTS → Run workflow** নির্বাচন করুন।
